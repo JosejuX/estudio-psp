@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PSP 2º DAM — Centro de Estudio: Teoría, Code Review y Código a Papel</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- CABECERA Y NAVEGACIÓN -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-badge">PSP 2º DAM</div>
+        <div class="brand-title">
+          <h1>Preparación Examen a Papel: Multiproceso, Hilos y Sincronización</h1>
+          <p>Basado en las clases de Sergio Jiménez (CodeClaro), Aitor Ventura, PDFs Temas 1-2 y Actividades</p>
+        </div>
+      </div>
+      <div class="progress-summary">
+        <div class="progress-pill">
+          <span>🐞 Code Reviews:</span>
+          <strong id="prog-cr">0/14</strong>
+        </div>
+        <div class="progress-pill">
+          <span>✍️ Código a Papel:</span>
+          <strong id="prog-pe">0/10</strong>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="guia" onclick="switchTab('guia')">
+        🎯 1. Guía del Examen y Vídeos <span class="tab-badge">5 Vídeos</span>
+      </button>
+      <button class="nav-tab" data-tab="teoria" onclick="switchTab('teoria')">
+        📘 2. Teoría Interactiva (T1 + T2)
+      </button>
+      <button class="nav-tab" data-tab="codereview" onclick="switchTab('codereview')">
+        🐞 3. Laboratorio Code Review <span class="tab-badge">14 Retos</span>
+      </button>
+      <button class="nav-tab" data-tab="papel" onclick="switchTab('papel')">
+        ✍️ 4. Escribir Código a Mano <span class="tab-badge">10 Ejercicios</span>
+      </button>
+      <button class="nav-tab" data-tab="chuleta" onclick="switchTab('chuleta')">
+        ⚡ 5. Chuleta Sintaxis a Papel
+      </button>
+      <button class="nav-tab" data-tab="simulacro" onclick="switchTab('simulacro')">
+        🎓 6. Simulacro de Examen
+      </button>
+    </nav>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="app-main">
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 1: GUÍA DEL EXAMEN Y EXPLICACIONES DE LOS 5 VÍDEOS           -->
+    <!-- =================================================================== -->
+    <section id="panel-guia" class="tab-panel active">
+      <div class="section-header">
+        <h2>🎯 Radiografía del Examen (Sacada directamente de los 5 vídeos de clase)</h2>
+        <p>Todo lo que el profesor (Sergio Jiménez / CodeClaro) ha avisado en la tutoría de repaso (<code>4.txt</code>) y en las clases presenciales (<code>1.txt</code>, <code>2.txt</code>, <code>3.txt</code>, <code>5.txt</code>).</p>
+      </div>
+
+      <div class="teacher-quote">
+        <div class="quote-header">🎙 Cita literal del profesor en el Vídeo 4 (Tutoría Repaso, min 01:29 y 90:00)</div>
+        <p><em>"El examen es <strong>escrito a papel</strong>. Tiene algunas preguntillas de teoría y tiene preguntas de <strong>escribir código y reparar código roto</strong> basadas siempre en los ejercicios que hemos hecho. Y <strong>el peso, obviamente, está en el código</strong>. Mi consejo es coger un papel y escribirlo: no practiquéis solo con IntelliJ, porque cuando lo leéis decís 'me cuadra', pero enfrentarse a la hoja en blanco y que tu cabeza saque la estructura sin autocompletado es distinto."</em></p>
+      </div>
+
+      <div class="grid-3" style="margin: 1.35rem 0;">
+        <div class="card">
+          <span class="tag tag-theory">Parte 1 del Examen</span>
+          <h3 class="card-title" style="margin: 0.5rem 0;">Preguntas de Teoría que Suelen Caer</h3>
+          <ul style="padding-left: 1.15rem; font-size: 0.89rem; color: #cbd5e1;">
+            <li style="margin-bottom: 0.4rem;"><strong>Prioridad vs Round Robin e Inanición:</strong> (Aviso literal en Vídeo 4 [19:18]) Por qué en prioridad mueren por inanición (starvation) y cómo lo evita el envejecimiento o Round Robin.</li>
+            <li style="margin-bottom: 0.4rem;"><strong>El dilema del tamaño del Quantum:</strong> (Vídeo 4 [10:30]) Qué pasa si es muy pequeño (el cambio de contexto se come el quantum) vs muy grande (hueco de CPU ociosa).</li>
+            <li style="margin-bottom: 0.4rem;"><strong>Programa vs Proceso vs Hilo vs Core:</strong> Memoria aislada del proceso vs memoria compartida de los hilos.</li>
+            <li style="margin-bottom: 0.4rem;"><strong>Condición de Carrera vs Exclusión Mutua vs Interbloqueo (Deadlock):</strong> Explicar los 3 pasos de <code>cuenta++</code> (leer, incrementar, escribir) y el bloqueo cruzado A→B / B→A.</li>
+            <li style="margin-bottom: 0.4rem;"><strong>Mutex vs Semáforo</strong> y el <strong>Patrón Decorador</strong> (<code>int</code> vs <code>Integer</code> vs <code>AtomicInteger</code>).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-code">Parte 2 (Peso Fuerte)</span>
+          <h3 class="card-title" style="margin: 0.5rem 0;">Code Review y Escribir Código a Mano</h3>
+          <ul style="padding-left: 1.15rem; font-size: 0.89rem; color: #cbd5e1;">
+            <li style="margin-bottom: 0.4rem;"><strong>La arquitectura de 3 piezas (Vídeo 4 [60:12]):</strong> Clase recurso compartido (<code>Counter</code> / <code>Tienda</code>) + Clase tarea (<code>implements Runnable</code>) + <code>Main</code> pasando la <strong>misma instancia</strong> y esperando con <code>join()</code>.</li>
+            <li style="margin-bottom: 0.4rem;"><strong>Reparar una Condición de Carrera de 4 formas (Vídeo 5):</strong>
+              <ol style="padding-left: 1.1rem; margin-top: 0.2rem;">
+                <li>Método <code>public synchronized</code> (+ atributo <code>private</code>)</li>
+                <li>Bloque parcial <code>synchronized(lock)</code> con <code>Object lock = new Object()</code></li>
+                <li><code>ReentrantLock</code> con <code>try { lock.lock(); ... } finally { lock.unlock(); }</code></li>
+                <li>Decorador <code>AtomicInteger</code> (<code>incrementAndGet()</code>)</li>
+              </ol>
+            </li>
+            <li style="margin-bottom: 0.4rem;"><strong>Reparto Cíclico y por Bloques (Actividad 2.4):</strong> Dividir <code>N</code> tareas entre <code>M</code> hilos sin perder el resto.</li>
+            <li style="margin-bottom: 0.4rem;"><strong>Detectar Deadlocks y fallos de <code>start()</code> / <code>join()</code>.</strong></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-success">Tranquilidad en el Examen</span>
+          <h3 class="card-title" style="margin: 0.5rem 0;">Lo que el Profesor dijo que NO penaliza</h3>
+          <ul style="padding-left: 1.15rem; font-size: 0.89rem; color: #cbd5e1;">
+            <li style="margin-bottom: 0.45rem;"><strong>Detalles de <code>BufferedReader</code> / <code>FileReader</code> / <code>Writer</code> (Vídeo 4 [22:55]):</strong> <em>"Eso pertenece a Acceso a Datos. Aunque lo utilicemos en un ejercicio, en el examen no va a ser motivo de penalización gorda; basta con que pongáis la traza."</em></li>
+            <li style="margin-bottom: 0.45rem;"><strong><code>ConcurrentHashMap</code> en código complejo (Vídeo 4 [81:25]):</strong> <em>"No suelo apretar por ahí. Solo debéis saber conceptualmente que es lo mismo que AtomicInteger: un decorador thread-safe alrededor de HashMap."</em></li>
+            <li style="margin-bottom: 0.45rem;"><strong>Código de planificación de CPU (Vídeo 4 [53:45]):</strong> Prioridad y Round Robin entran en teoría y tablas, no hay que programar un planificador de SO en Java.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="font-size: 1.3rem; margin: 1.75rem 0 1rem;">🎬 Desglose Completo de los 5 Vídeos (con enlaces directos a cada minuto)</h3>
+      <div id="videos-list-container"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 2: TEORÍA INTERACTIVA (TEMAS 1 Y 2 + VÍDEOS)                 -->
+    <!-- =================================================================== -->
+    <section id="panel-teoria" class="tab-panel">
+      <div class="section-header">
+        <h2>📘 Teoría Visual e Interactiva (Temas 1 y 2 + Apuntes de Pizarra)</h2>
+        <p>Estudia cada bloque con las analogías del profesor, simuladores interactivos y las respuestas exactas para las preguntas de examen.</p>
+      </div>
+
+      <div class="sub-nav">
+        <button class="sub-pill active" data-sec="t1" onclick="switchTheorySection('t1')">1. Programa, Proceso, Hilo y Core</button>
+        <button class="sub-pill" data-sec="t2" onclick="switchTheorySection('t2')">2. Multitarea, Quantum y Tablas (Act 1.1)</button>
+        <button class="sub-pill" data-sec="t3" onclick="switchTheorySection('t3')">3. IPC, Mutex vs Semáforo y Runtime/ProcessBuilder</button>
+        <button class="sub-pill" data-sec="t4" onclick="switchTheorySection('t4')">4. Hilos en Java, Prioridades y Reparto (Cíclico/Bloques)</button>
+        <button class="sub-pill" data-sec="t5" onclick="switchTheorySection('t5')">5. Condición de Carrera, 4 Sincronizaciones y Deadlock</button>
+      </div>
+
+      <!-- SUBSECCIÓN T1 -->
+      <div id="theory-t1" class="theory-subpanel">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">🍳 Programa vs Proceso vs Hilo vs Core (Vídeos 1 y 4)</h3>
+            <table class="data-table" style="margin-top: 0.75rem;">
+              <thead>
+                <tr><th>Concepto</th><th>Definición de Examen</th><th>Analogía del Profesor</th><th>Memoria</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Programa</strong></td>
+                  <td>Conjunto estático de instrucciones o código (fichero <code>.java</code> / bytecode) guardado en disco.</td>
+                  <td>El libro de recetas quieto en la estantería.</td>
+                  <td>En disco duro (no ocupa RAM).</td>
+                </tr>
+                <tr>
+                  <td><strong>Proceso</strong></td>
+                  <td><strong>Instancia en ejecución de un programa</strong> cargada en memoria RAM y gestionada por el SO mediante su <strong>PCB</strong> (Process Control Block).</td>
+                  <td>El chef cocinando en su propia cocina aislada.</td>
+                  <td><strong>Espacio de memoria propio y aislado</strong> (seguro pero costoso de crear).</td>
+                </tr>
+                <tr>
+                  <td><strong>Hilo (Thread)</strong></td>
+                  <td><strong>Unidad menor de trabajo software</strong> dentro de un proceso que ejecuta código en los cores.</td>
+                  <td>Las manos del chef (o compañeros de piso en la misma casa).</td>
+                  <td><strong>Comparte la memoria del proceso</strong> (código, datos, ficheros), pero tiene su propia pila (stack) y registros.</td>
+                </tr>
+                <tr>
+                  <td><strong>Core (Núcleo)</strong></td>
+                  <td>Unidad física (hardware) de ejecución dentro de la CPU ("ceros y unos, electricidad").</td>
+                  <td>Los fogones físicos de la cocina.</td>
+                  <td>Registros físicos de CPU.</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="alert-box alert-warning">
+              <strong>⚠️ Pregunta trampa del Vídeo 4 [24:52] y [33:38]: ¿Equivale Core a Hilo?</strong><br>
+              <strong>NO.</strong> El core es hardware físico y el hilo es la unidad de trabajo software. Puedes crear 800.000 hilos en Java, pero en paralelo real solo trabajarán tantos como cores físicos tenga tu CPU. Crear demasiados hilos para tareas pesadas puede ahogar la máquina.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">🔄 Estados de un Proceso (Ciclo de Vida - Tema 1)</h3>
+            <p style="font-size: 0.89rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              El sistema operativo organiza los procesos en colas (Cola de Listos, En Ejecución y Bloqueados) según su estado:
+            </p>
+            <div style="display: grid; gap: 0.55rem; font-size: 0.89rem;">
+              <div style="padding: 0.6rem 0.85rem; background: rgba(56,189,248,0.12); border-left: 4px solid var(--primary); border-radius: 6px;">
+                <strong>1. Listo (Ready):</strong> Cargado en memoria principal, preparado para ejecutarse y compitiendo por la CPU a la espera de que el planificador le dé turno.
+              </div>
+              <div style="padding: 0.6rem 0.85rem; background: rgba(34,197,94,0.12); border-left: 4px solid var(--success); border-radius: 6px;">
+                <strong>2. En Ejecución (Running):</strong> Está utilizando actualmente la CPU para ejecutar sus instrucciones. (Si se acaba su quantum, sufre <em>Preempt</em> y vuelve a <em>Ready</em>).
+              </div>
+              <div style="padding: 0.6rem 0.85rem; background: rgba(245,158,11,0.12); border-left: 4px solid var(--warning); border-radius: 6px;">
+                <strong>3. Bloqueado (Blocked / Waiting):</strong> Esperando un evento externo o recurso (ej. lectura de disco, respuesta de Base de Datos o red). <strong>Importante (Vídeo 4 [32:51]): Mientras está en espera NO compite por la CPU ni consume ciclos de procesador.</strong>
+              </div>
+              <div style="padding: 0.6rem 0.85rem; background: rgba(148,163,184,0.12); border-left: 4px solid #94a3b8; border-radius: 6px;">
+                <strong>4. Terminado (Terminated / Exit):</strong> Ha completado su tarea; el SO libera su memoria, descriptores y borra su PCB de la tabla de procesos.
+              </div>
+              <div style="padding: 0.6rem 0.85rem; background: rgba(168,85,247,0.12); border-left: 4px solid var(--accent); border-radius: 6px;">
+                <strong>5 y 6. Listo Suspendido / Bloqueado Suspendido:</strong> Temporalmente suspendidos (por ejemplo, llevados a disco / swapping) y no compiten activamente hasta ser reanudados (<em>Resume</em>).
+              </div>
+            </div>
+
+            <div class="teacher-quote" style="margin-top: 0.9rem;">
+              <div class="quote-header">🌐 Caso práctico explicado en el Vídeo 4 [27:15 - 32:50]: JavaScript vs Backend Java</div>
+              <p><strong>¿Por qué usamos hilos en un servidor web o aplicación con UI?</strong> Si un backend tuviera 1 solo hilo y tardara 20s en consultar la Base de Datos, ningún otro usuario podría hacer login durante esos 20s (y en un frontal o chat la pantalla quedaría congelada). Con multihilo, el servidor lanza un hilo para atender tu consulta a la BD (ese hilo pasa a espera sin gastar CPU) y el hilo principal sigue atendiendo al resto de clientes. <em>(Curiosidad que contó el profe: JavaScript tiene 1 solo hilo, pero simula multihilo apoyándose en colas/stacks y workers del navegador).</em></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBSECCIÓN T2 -->
+      <div id="theory-t2" class="theory-subpanel" style="display: none;">
+        <div class="simulator-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h3 class="card-title">🎛 Simulador Interactivo: El Dilema del Quantum y "Las Paredes Gordas" (Vídeo 4 [10:30 - 17:30])</h3>
+            <span class="tag tag-exam">Pregunta Fija de Teoría</span>
+          </div>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.3rem;">
+            Mueve los controles para ver exactamente el dibujo que hizo el profesor en la pizarra sobre qué pasa si el <strong>Quantum (time slice)</strong> es demasiado pequeño o demasiado grande frente al <strong>Cambio de Contexto</strong> (coste fijo de 2 ms por guardar el estado del proceso A y cargar el del proceso B).
+          </p>
+
+          <div class="sim-controls">
+            <div class="sim-control-group">
+              <label>Tamaño del Quantum: <strong id="sim-q-val" style="color: var(--primary);">6 ms</strong></label>
+              <input id="sim-quantum-size" type="range" min="1" max="16" value="6" oninput="updateQuantumSimulator()">
+            </div>
+            <div class="sim-control-group">
+              <label>Tiempo que necesita el proceso para terminar: <strong id="sim-b-val" style="color: #86efac;">6 ms</strong></label>
+              <input id="sim-process-burst" type="range" min="2" max="12" value="6" oninput="updateQuantumSimulator()">
+            </div>
+          </div>
+
+          <div id="quantum-visual-bar" class="quantum-bar-container"></div>
+          <div id="quantum-diagnosis" class="alert-box alert-success"></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.25rem;">
+          <div class="card-header">
+            <h3 class="card-title">⚖️ Algoritmos de Planificación de CPU (Vídeo 4 [19:18]: "¡Pregunta de Examen!")</h3>
+            <span class="tag tag-exam">Aviso literal del Profesor</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Algoritmo</th><th>Cómo funciona</th><th>Ventajas</th><th>Problema / Desventaja clave</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Planificación por Prioridad</strong></td>
+                <td>Cada proceso tiene una prioridad (estática o dinámica) y la CPU ejecuta siempre primero el de mayor prioridad.</td>
+                <td>Las tareas urgentes o críticas se atienden de inmediato.</td>
+                <td><strong>Inanición (Starvation):</strong> Si no paran de entrar procesos con prioridad alta, los de baja prioridad nunca se ejecutan y "mueren por inanición".</td>
+              </tr>
+              <tr>
+                <td><strong>Round Robin (Por Turnos)</strong></td>
+                <td>Distribución circular: cada proceso en la cola recibe un <strong>quantum</strong> fijo de tiempo y luego cede el turno al siguiente.</td>
+                <td>Reparto <strong>equitativo</strong> de la CPU y <strong>previene la inanición</strong> (todos avanzan).</td>
+                <td>Si el quantum es muy pequeño, el <strong>cambio de contexto frecuente</strong> genera mucha sobrecarga.</td>
+              </tr>
+              <tr>
+                <td><strong>Retroalimentación / Envejecimiento (Aging)</strong></td>
+                <td>Los procesos de baja prioridad que llevan demasiado tiempo esperando aumentan gradualmente su prioridad.</td>
+                <td><strong>Soluciona la inanición</strong> de la planificación por prioridad.</td>
+                <td>Requiere un mecanismo adicional para monitorizar y reajustar prioridades.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin: 1.5rem 0 0.75rem; flex-wrap:wrap; gap:0.5rem;">
+          <h3 style="font-size: 1.25rem;">📊 Entrenador de Tablas de Multitarea (Actividad 1.1 Resuelta Paso a Paso)</h3>
+          <button id="btn-toggle-sched" class="btn btn-primary btn-sm" onclick="toggleSchedSolutions()">
+            🙈 Ocultar soluciones para practicar a papel
+          </button>
+        </div>
+        <div id="sched-tables-container"></div>
+      </div>
+
+      <!-- SUBSECCIÓN T3 -->
+      <div id="theory-t3" class="theory-subpanel" style="display: none;">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">📡 Comunicación entre Procesos (IPC) y Mutex vs Semáforo</h3>
+            <p style="font-size: 0.89rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              Como cada proceso tiene su memoria aislada, necesitan mecanismos del SO para comunicarse y sincronizarse:
+            </p>
+            <ul style="padding-left: 1.2rem; font-size: 0.9rem; margin-bottom: 1rem;">
+              <li style="margin-bottom: 0.35rem;"><strong>Pipes (Tuberías):</strong> Conducto <strong>unidireccional</strong> donde un proceso escribe y otro lee (típico entre proceso padre e hijo).</li>
+              <li style="margin-bottom: 0.35rem;"><strong>Memoria Compartida:</strong> Varios procesos acceden a una misma región de RAM (muy rápida porque no hay que copiar datos entre procesos).</li>
+              <li style="margin-bottom: 0.35rem;"><strong>Colas de Mensajes:</strong> Intercambio estructurado de mensajes entre procesos aunque no estén emparentados.</li>
+              <li style="margin-bottom: 0.35rem;"><strong>Sockets de Red:</strong> Comunicación entre procesos en la misma máquina o en máquinas remotas por red (TCP / UDP).</li>
+            </ul>
+
+            <div class="alert-box alert-info">
+              <strong>🔑 Diferencia de Examen: Mutex vs Semáforo (Tema 1.3.4.2 y Vídeo 1 [04:50])</strong>
+              <ul style="padding-left: 1.15rem; margin-top: 0.35rem;">
+                <li><strong>Mutex (Exclusión Mutua):</strong> Es <strong>binario</strong> (bloqueado / desbloqueado) — <em>"la única llave de un baño"</em>. Garantiza que <strong>solo 1 proceso</strong> acceda al recurso a la vez, y <strong>solo el proceso que bloqueó el mutex puede liberarlo</strong>.</li>
+                <li><strong>Semáforo:</strong> Es una variable con contador — <em>"el contador de plazas libres de un parking o una sala con varios cajeros automáticos"</em>. Permite que <strong>hasta N procesos accedan simultáneamente</strong> al recurso compartido (se decrementa al entrar y se incrementa al salir).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">⚙️ Creación de Procesos en Java: Runtime vs ProcessBuilder (Act 1.2)</h3>
+            <table class="data-table">
+              <thead>
+                <tr><th>Característica</th><th><code>Runtime</code> (Tema 1.3.1.1)</th><th><code>ProcessBuilder</code> (Tema 1.3.1.2)</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Cómo se instancia</strong></td>
+                  <td>Singleton estático:<br><code>Runtime rt = Runtime.getRuntime();</code></td>
+                  <td>Constructor con argumentos separados:<br><code>new ProcessBuilder("cmd", "/c", "dir")</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Cómo arranca el proceso</strong></td>
+                  <td><code>Process p = rt.exec("comando");</code></td>
+                  <td><code>Process p = pb.start();</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Redirección rápida a ficheros</strong></td>
+                  <td>Manual leyendo los streams.</td>
+                  <td>Directa con <code>pb.redirectOutput(new File("out.txt"))</code> y <code>pb.redirectError(...)</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <strong style="color: var(--primary); display: block; margin: 0.75rem 0 0.35rem; font-size: 0.9rem;">
+              Métodos principales del objeto <code>Process</code> que debes conocer:
+            </strong>
+            <ul style="padding-left: 1.2rem; font-size: 0.88rem;">
+              <li><code>int waitFor()</code>: Bloquea tu programa Java hasta que el subproceso termine y devuelve su código de salida (<code>0</code> = éxito).</li>
+              <li><code>void destroy()</code> / <code>Process destroyForcibly()</code>: Termina el subproceso de forma normal o forzosa.</li>
+              <li><code>boolean isAlive()</code>: Devuelve <code>true</code> si el subproceso sigue en ejecución.</li>
+              <li><code>long pid()</code> e <code>info()</code>: Obtienen el identificador de proceso (PID) y metadatos del proceso.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBSECCIÓN T4 -->
+      <div id="theory-t4" class="theory-subpanel" style="display: none;">
+        <div class="grid-2" style="margin-bottom: 1.25rem;">
+          <div class="card">
+            <h3 class="card-title">🧵 Crear Hilos en Java: implements Runnable vs extends Thread</h3>
+            <p style="font-size: 0.89rem; color: var(--text-muted); margin-bottom: 0.6rem;">
+              En el Vídeo 4 [47:30] el profesor explica por qué prefiere <code>implements Runnable</code>:
+            </p>
+            <ul style="padding-left: 1.2rem; font-size: 0.89rem; margin-bottom: 0.8rem;">
+              <li style="margin-bottom: 0.35rem;"><strong><code>implements Runnable</code> (Recomendado / Más flexible):</strong> <code>Runnable</code> es una <strong>interfaz funcional</strong> que solo tiene un método: <code>public void run()</code>. Al implementarla estás creando una <strong>Tarea</strong> ("esto es lo que un hilo puede hacer"), permite seguir heredando de otra clase y compartir la misma instancia entre varios objetos <code>new Thread(tarea)</code>.</li>
+              <li><strong><code>extends Thread</code>:</strong> La clase hereda directamente de <code>Thread</code> y sobrescribe <code>run()</code>. Se instancia con <code>MiHilo h = new MiHilo(); h.start();</code>.</li>
+            </ul>
+            <div class="alert-box alert-warning" style="font-size: 0.86rem;">
+              <strong>📌 Prioridades en Java (Actividad 2.3 TIC-TAC y Vídeo 2 [02:01]):</strong><br>
+              Constantes de <code>Thread</code>: <code>Thread.MIN_PRIORITY = 1</code>, <code>Thread.NORM_PRIORITY = 5</code> (por defecto), <code>Thread.MAX_PRIORITY = 10</code>. Se cambian con <code>hilo.setPriority(...)</code>. <strong>Respuesta de examen para Actividad 2.3:</strong> Aunque pongas prioridad 1 a TIC y 10 a TAC, <strong>NO se puede garantizar</strong> que imprima <code>TIC-TAC-TIC-TAC</code> porque la prioridad es solo una sugerencia al planificador del SO.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">🛠 Métodos clave de la clase Thread (Tema 2.2.3)</h3>
+            <table class="data-table" style="font-size: 0.84rem;">
+              <thead>
+                <tr><th>Método</th><th>Qué hace exactamente</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>void start()</code></td><td>Crea el hilo en el SO e invoca asíncronamente su método <code>run()</code>.</td></tr>
+                <tr><td><code>void run()</code></td><td>Contiene el código de la tarea. ¡Nunca lo llames directamente desde main!</td></tr>
+                <tr><td><code>void join()</code> / <code>join(ms)</code></td><td>Bloquea al hilo actual (ej. <code>main</code>) hasta que el hilo invocado termine (o pasen <code>ms</code>).</td></tr>
+                <tr><td><code>static void sleep(ms)</code></td><td>Duerme al hilo actual durante <code>ms</code> milisegundos (lanza <code>InterruptedException</code>).</td></tr>
+                <tr><td><code>static Thread currentThread()</code></td><td>Devuelve la referencia al hilo que está ejecutando esa línea ahora mismo.</td></tr>
+                <tr><td><code>long getId()</code> / <code>getName()</code></td><td>Devuelve el ID o nombre del hilo (se cambia con <code>setName("...")</code>).</td></tr>
+                <tr><td><code>boolean isAlive()</code></td><td><code>true</code> si el hilo ha sido arrancado y aún no ha terminado su <code>run()</code>.</td></tr>
+                <tr><td><code>static void yield()</code></td><td>Sugiere ceder el turno de CPU actual a otro hilo listo en la cola.</td></tr>
+                <tr><td><code>void interrupt()</code></td><td>Interrumpe al hilo (provoca <code>InterruptedException</code> si está en <code>sleep</code> o <code>join</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="simulator-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h3 class="card-title">🧮 Visualizador de Reparto de Carga: Cíclico vs Por Bloques (Actividades 2.2 y 2.4)</h3>
+            <span class="tag tag-code">Código de Examen</span>
+          </div>
+          <p style="font-size: 0.89rem; color: var(--text-muted); margin-top: 0.25rem;">
+            Prueba con <strong>N = 11</strong> y <strong>M = 3</strong> (el ejemplo exacto del PDF de la Actividad 2.4) para ver cómo se reparten los índices cuando la división no es exacta.
+          </p>
+
+          <div class="sim-controls">
+            <div class="sim-control-group">
+              <label>Cantidad total de trabajo (N):</label>
+              <input id="sim-work-n" type="number" class="input-field" value="11" min="1" max="40" oninput="updateWorkloadSimulator()">
+            </div>
+            <div class="sim-control-group">
+              <label>Número de hilos (M):</label>
+              <input id="sim-work-m" type="number" class="input-field" value="3" min="1" max="10" oninput="updateWorkloadSimulator()">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" style="background: rgba(15,23,42,0.7);">
+              <h4 style="color: var(--primary); margin-bottom: 0.5rem;">🔁 Reparto Cíclico (Saltos de M en M)</h4>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.6rem;">
+                Ideal cuando las últimas iteraciones pesan más que las primeras (ej. Actividad 2.2 de números primos del 1 al 400.000).
+              </p>
+              <div id="sim-ciclico-out"></div>
+            </div>
+            <div class="card" style="background: rgba(15,23,42,0.7);">
+              <h4 style="color: #86efac; margin-bottom: 0.5rem;">📦 Reparto por Bloques (Trozos contiguos)</h4>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.6rem;">
+                Cada hilo procesa un rango continuo <code>[inicio, fin)</code> asegurando que el resto (<code>N % M</code>) no se pierda.
+              </p>
+              <div id="sim-bloques-out"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBSECCIÓN T5 -->
+      <div id="theory-t5" class="theory-subpanel" style="display: none;">
+        <div class="card" style="margin-bottom: 1.25rem;">
+          <h3 class="card-title">⚡ Comparativa de los 4 Métodos de Sincronización en Java (Vídeo 4, Vídeo 5 y syncro-methods.zip)</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0.4rem 0 0.85rem;">
+            En el ejercicio de eficiencia de <code>syncro-methods.zip</code> y en los Vídeos 4 y 5, el profesor pide comparar las 4 formas de arreglar una condición de carrera:
+          </p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Método</th>
+                <th>Sintaxis Clave para Escribir a Papel</th>
+                <th>Cuándo usarlo / Ventaja</th>
+                <th>Inconveniente / Cuidado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Método <code>synchronized</code></strong></td>
+                <td><code>public synchronized void increment() { count++; }</code></td>
+                <td>El más rápido y sencillo de escribir cuando <strong>todo</strong> el método es sección crítica.</td>
+                <td>Bloquea el método entero sobre <code>this</code>. Si tiene 800 líneas de BD/UI antes, frena a todos los hilos y aumenta riesgo de Deadlock.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Bloqueo Intrínseco Parcial</strong></td>
+                <td><code>private final Object lock = new Object();</code><br><code>synchronized (lock) { count++; }</code></td>
+                <td>Permite sincronizar <strong>solo la línea crítica</strong> dejando que el resto del método corra en paralelo (Vídeo 5 [08:50]).</td>
+                <td>El objeto <code>lock</code> debe ser atributo compartido, nunca una variable local dentro del método.</td>
+              </tr>
+              <tr>
+                <td><strong>3. <code>ReentrantLock</code></strong></td>
+                <td><code>private final Lock lock = new ReentrantLock();</code><br><code>lock.lock(); try { count++; } finally { lock.unlock(); }</code></td>
+                <td>Cierres parciales flexibles, soporta política justa <code>new ReentrantLock(true)</code> y <strong><code>lock.tryLock()</code></strong> para no quedarse bloqueado si está ocupado.</td>
+                <td><strong>Obligatorio</strong> poner <code>lock.unlock()</code> en el bloque <code>finally</code> o el programa quedará bloqueado para siempre si salta una excepción.</td>
+              </tr>
+              <tr>
+                <td><strong>4. <code>AtomicInteger</code> (Decorador)</strong></td>
+                <td><code>private AtomicInteger count = new AtomicInteger(0);</code><br><code>count.incrementAndGet();</code></td>
+                <td><strong>El más eficiente y rápido para contadores simples:</strong> usa instrucciones atómicas de hardware (CAS) sin suspender hilos.</td>
+                <td>Solo sirve para operaciones sobre una variable atómica individual (o <code>ConcurrentHashMap</code> para mapas).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">🧵 Virtual Threads (Java 21+ en syncro-methods.zip)</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.65rem;">
+              Como explicó el profesor en el Vídeo 4 [55:00], para entender la base usamos <code>new Thread(runnable)</code>, pero en <code>syncro-methods.zip</code> tenéis las dos formas modernas de lanzar hilos virtuales en Java 21+:
+            </p>
+            <pre class="code-block"><code>// Forma 1: Directa con Thread.startVirtualThread (o Thread.ofVirtual().start)
+var t1 = Thread.startVirtualThread(() -> {
+    counter.increment();
+});
+t1.join(); // ¡Obligatorio esperar con join() o muere al acabar main!
+
+// Forma 2: Con Executor en try-with-resources (espera solo al cerrar el bloque)
+try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    executor.submit(counter::increment);
+    Future&lt;Integer&gt; fut = executor.submit(() -> 42);
+    int res = fut.get(); // 42
+} // Aquí el executor espera automáticamente a que terminen todos los hilos</code></pre>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">🔒 Patrón tryLock() para adquirir 2 candados sin Deadlock (lock.md)</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.65rem;">
+              En <code>lock.md</code> (ejercicio <em>Copybook: copiar páginas entre libroA y libroB</em>), si necesitas bloquear dos recursos a la vez sin caer en Deadlock, puedes reintentar con <code>tryLock()</code>:
+            </p>
+            <pre class="code-block"><code>while (true) {
+    boolean lock1Adquirido = false;
+    boolean lock2Adquirido = false;
+    try {
+        lock1Adquirido = lock1.tryLock();
+        lock2Adquirido = lock2.tryLock();
+        if (lock1Adquirido && lock2Adquirido) {
+            // Sección crítica segura con ambos libros bloqueados
+            break;
+        }
+    } finally {
+        if (lock1Adquirido) lock1.unlock();
+        if (lock2Adquirido) lock2.unlock();
+    }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 3: LABORATORIO DE CODE REVIEW ("CAZA EL BUG")                -->
+    <!-- =================================================================== -->
+    <section id="panel-codereview" class="tab-panel">
+      <div class="section-header">
+        <h2>🐞 Laboratorio de Code Review ("Caza el Bug" — Especial Examen a Papel)</h2>
+        <p>Entrena la parte más importante del examen: detectar por qué un código multihilo falla, explicar el motivo técnico con las palabras del profesor y escribir la corrección.</p>
+      </div>
+
+      <div class="cr-layout">
+        <aside class="cr-sidebar">
+          <strong style="display: block; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.65rem;">
+            14 Casos de Code Review
+          </strong>
+          <div id="cr-sidebar-list"></div>
+        </aside>
+        <div id="cr-main-view"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 4: ENTRENADOR DE ESCRIBIR CÓDIGO A MANO (MODO PAPEL)         -->
+    <!-- =================================================================== -->
+    <section id="panel-papel" class="tab-panel">
+      <div class="section-header">
+        <h2>✍️ Entrenador de Escribir Código a Mano (Modo Hoja en Blanco)</h2>
+        <p>Practica los 10 programas fundamentales del curso sin autocompletado, usando pistas progresivas y la rúbrica de corrección del examen.</p>
+      </div>
+
+      <div class="cr-layout">
+        <aside class="cr-sidebar">
+          <strong style="display: block; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.65rem;">
+            10 Ejercicios de Examen
+          </strong>
+          <div id="pe-sidebar-list"></div>
+        </aside>
+        <div id="pe-main-view"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 5: CHULETA VISUAL DE SINTAXIS PARA EXAMEN A PAPEL            -->
+    <!-- =================================================================== -->
+    <section id="panel-chuleta" class="tab-panel">
+      <div class="section-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2>⚡ Chuleta de Sintaxis Java para Examen a Papel ("Lo que no te autocompleta el folio")</h2>
+          <p>Todas las plantillas mínimas, nombres de métodos y firmas exactas que debes recordar al escribir con bolígrafo.</p>
+        </div>
+        <button class="btn btn-primary no-print" onclick="window.print()">🖨 Imprimir / Guardar Chuleta en PDF</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">1. Plantilla Universal de Hilos (3 Piezas del Vídeo 4)</h3>
+          <pre class="code-block"><code>// 1. RECURSO COMPARTIDO
+class Contador {
+    private int cuenta = 0; // ¡Siempre private!
+    public synchronized void incrementar() {
+        cuenta++;
+    }
+    public synchronized int getCuenta() {
+        return cuenta;
+    }
+}
+
+// 2. TAREA (Runnable)
+class MiTarea implements Runnable {
+    private final Contador cont; // Referencia al recurso compartido
+    public MiTarea(Contador c) {
+        this.cont = c;
+    }
+    @Override
+    public void run() {
+        for (int i = 0; i &lt; 1000; i++) {
+            cont.incrementar();
+        }
+    }
+}
+
+// 3. MAIN (Lanzar en un for y hacer join en otro for separado)
+public class Main {
+    public static void main(String[] args) {
+        Contador c = new Contador(); // UN SOLO objeto compartido
+        Thread[] hilos = new Thread[5];
+
+        for (int i = 0; i &lt; 5; i++) {
+            hilos[i] = new Thread(new MiTarea(c));
+            hilos[i].start(); // ¡.start(), NUNCA .run()!
+        }
+
+        for (Thread h : hilos) {
+            try {
+                h.join();
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+        System.out.println("Total: " + c.getCuenta());
+    }
+}</code></pre>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">2. Las 4 Formas de Sincronizar (Comparativa de Bolsillo)</h3>
+          <pre class="code-block"><code>// A) MÉTODO SYNCHRONIZED (bloquea todo el método)
+public synchronized void incrementar() {
+    cuenta++;
+}
+
+// B) BLOQUEO INTRÍNSECO PARCIAL (solo bloquea el trozo crítico)
+private final Object lock = new Object();
+public void incrementar() {
+    // código pesado no crítico aquí fuera...
+    synchronized (lock) {
+        cuenta++;
+    }
+}
+
+// C) REENTRANTLOCK (con try / finally obligatorio)
+import java.util.concurrent.locks.ReentrantLock;
+private final ReentrantLock lock = new ReentrantLock();
+public void incrementar() {
+    lock.lock();
+    try {
+        cuenta++;
+    } finally {
+        lock.unlock(); // ¡SIEMPRE en finally!
+    }
+}
+
+// D) ATOMICINTEGER (Patrón Decorador)
+import java.util.concurrent.atomic.AtomicInteger;
+private final AtomicInteger cuenta = new AtomicInteger(0);
+public void incrementar() {
+    cuenta.incrementAndGet(); // Suma 1 atómicamente
+}
+public int getCuenta() {
+    return cuenta.get();
+}</code></pre>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">3. Fórmulas de Reparto Cíclico y por Bloques (Act 2.4)</h3>
+          <pre class="code-block"><code>// REPARTO CÍCLICO (Hilo 'id' de 'M' hilos, total trabajo 'N')
+// Hilo 0: 0, 3, 6, 9 | Hilo 1: 1, 4, 7, 10 | Hilo 2: 2, 5, 8
+for (int i = idHilo; i &lt; N; i += M) {
+    System.out.println("Hilo " + idHilo + " procesa " + i);
+}
+
+// REPARTO POR BLOQUES (En el main al repartir rangos [inicio, fin))
+int tamBloque = N / M;
+for (int id = 0; id &lt; M; id++) {
+    int inicio = id * tamBloque;
+    int fin = (id == M - 1) ? N : inicio + tamBloque; // Último llega a N
+    hilos[id] = new Thread(new TareaBloque(id, inicio, fin));
+    hilos[id].start();
+}</code></pre>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">4. Procesos (Runtime y ProcessBuilder) + Tiempo</h3>
+          <pre class="code-block"><code>// MEDIR TIEMPO DE EJECUCIÓN (Actividad 2.2)
+long inicio = System.currentTimeMillis();
+// ... ejecución de hilos y sus join() ...
+long fin = System.currentTimeMillis();
+System.out.println("Tiempo: " + (fin - inicio) + " ms");
+
+// RUNTIME (Singleton)
+Runtime rt = Runtime.getRuntime();
+Process p1 = rt.exec("notepad.exe"); // o "cmd /c dir"
+
+// PROCESSBUILDER + LECTURA + WAITFOR
+ProcessBuilder pb = new ProcessBuilder("cmd", "/c", "dir");
+Process p2 = pb.start();
+BufferedReader br = new BufferedReader(
+    new InputStreamReader(p2.getInputStream())
+);
+String linea;
+while ((linea = br.readLine()) != null) {
+    System.out.println(linea);
+}
+int codigoSalida = p2.waitFor(); // 0 = Correcto</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 6: SIMULACRO COMPLETO DE EXAMEN                              -->
+    <!-- =================================================================== -->
+    <section id="panel-simulacro" class="tab-panel">
+      <div class="section-header">
+        <h2>🎓 Simulacro Completo de Examen PSP (10 Puntos)</h2>
+        <p>Pon a prueba tu preparación con la estructura real del examen: Parte 1 Teoría (2.5 pts), Parte 2 Code Review a Papel (3.5 pts) y Parte 3 Escribir Código a Mano (4.0 pts).</p>
+      </div>
+
+      <h3 style="margin-bottom: 0.75rem; color: var(--primary);">Parte 1A: Preguntas Cortas / Tipo Test de Teoría (1.50 puntos)</h3>
+      <div id="exam-mcq-container"></div>
+
+      <h3 style="margin: 1.5rem 0 0.75rem; color: var(--accent);">Parte 1B: Preguntas de Desarrollo Teórico a Papel (1.00 punto)</h3>
+      <div id="exam-open-container"></div>
+
+      <h3 style="margin: 1.5rem 0 0.75rem; color: var(--warning);">Parte 2: Ejercicio de Code Review de Examen (3.50 puntos)</h3>
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <p style="margin-bottom: 0.65rem;">
+          <strong>Enunciado (3.50 pts):</strong> Analiza el siguiente programa escrito por un alumno para simular una cuenta bancaria compartida por 4 hilos que ingresan dinero. <strong>Encuentra los 4 errores graves</strong> que contiene, explica qué ocurre al ejecutarlo y escribe el código corregido en tu hoja.
+        </p>
+        <pre class="code-block"><code>class Cuenta {
+    public int saldo = 0;
+    public void ingresar(int cantidad) {
+        Object candado = new Object();
+        synchronized (candado) {
+            saldo += cantidad;
+        }
+    }
+}
+
+class Cajero implements Runnable {
+    private Cuenta cuenta;
+    public Cajero() {
+        this.cuenta = new Cuenta();
+    }
+    public void run() {
+        for (int i = 0; i &lt; 1000; i++) {
+            cuenta.ingresar(10);
+        }
+    }
+}
+
+public class BancoMain {
+    public static void main(String[] args) {
+        for (int i = 0; i &lt; 4; i++) {
+            Thread t = new Thread(new Cajero());
+            t.run();
+        }
+        System.out.println(" Fin de las operaciones ");
+    }
+}</code></pre>
+        <button class="btn btn-outline btn-sm" onclick="revealPaperHint('sim-cr-sol')">
+          👁 Ver los 4 Errores y Solución de este Code Review
+        </button>
+        <div id="sim-cr-sol" style="display: none; margin-top: 0.85rem;" class="alert-box alert-success">
+          <strong>Los 4 errores que debes señalar en el papel:</strong>
+          <ol style="padding-left: 1.2rem; margin-top: 0.4rem;">
+            <li><strong>Ruptura de encapsulación (Línea 2):</strong> <code>public int saldo = 0;</code> debe ser <code>private int saldo = 0;</code> con un getter sincronizado.</li>
+            <li><strong>Candado local inútil (Líneas 4-5):</strong> <code>Object candado = new Object();</code> está dentro del método <code>ingresar()</code>, por lo que cada hilo bloquea un objeto distinto y hay <strong>Condición de Carrera</strong>. Debe ser atributo de la clase <code>Cuenta</code> (o hacer el método <code>public synchronized void ingresar</code>).</li>
+            <li><strong>No comparten memoria (Líneas 13-15):</strong> El constructor de <code>Cajero</code> hace <code>this.cuenta = new Cuenta();</code> creando 4 cuentas distintas en lugar de recibir una única instancia de <code>Cuenta</code> creada en <code>main</code>.</li>
+            <li><strong>Llamada a <code>t.run()</code> y falta de <code>join()</code> (Líneas 25-28):</strong> Llama a <code>t.run()</code> (ejecución secuencial en <code>main</code> sin crear hilos) en vez de <code>t.start()</code>, y no guarda los hilos en un array para hacer <code>join()</code> antes de terminar e imprimir el saldo final.</li>
+          </ol>
+        </div>
+      </div>
+
+      <h3 style="margin: 1.5rem 0 0.75rem; color: #86efac;">Parte 3: Escribir Código a Mano en Papel (4.00 puntos)</h3>
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <p style="margin-bottom: 0.65rem;">
+          <strong>Enunciado (4.00 pts):</strong> Coge un folio en blanco y escribe a mano un programa en Java donde <strong>4 hilos</strong> calculen conjuntamente la suma de los cuadrados de los números del <code>0</code> al <code>999</code> (<code>N = 1000</code>, <code>M = 4</code>) utilizando <strong>Reparto Cíclico</strong> y guardando la suma total en un objeto compartido <code>Acumulador</code> protegido mediante <strong><code>ReentrantLock</code></strong> (con su bloque <code>try / finally</code>). Al finalizar todos los hilos, el <code>main</code> debe imprimir la suma total acumulada.
+        </p>
+        <button class="btn btn-outline btn-sm" onclick="revealPaperHint('sim-code-sol')">
+          👁 Ver Solución Completa de este Ejercicio de 4 Puntos
+        </button>
+        <div id="sim-code-sol" style="display: none; margin-top: 0.85rem;">
+          <pre class="code-block"><code>import java.util.concurrent.locks.ReentrantLock;
+
+class Acumulador {
+    private long total = 0;
+    private final ReentrantLock lock = new ReentrantLock();
+
+    public void sumar(long valor) {
+        lock.lock();
+        try {
+            total += valor;
+        } finally {
+            lock.unlock(); // Obligatorio en finally
+        }
+    }
+
+    public long getTotal() {
+        return total;
+    }
+}
+
+class TareaSumaCiclica implements Runnable {
+    private final int idHilo;
+    private final int N;
+    private final int M;
+    private final Acumulador acumulador;
+
+    public TareaSumaCiclica(int idHilo, int N, int M, Acumulador acumulador) {
+        this.idHilo = idHilo;
+        this.N = N;
+        this.M = M;
+        this.acumulador = acumulador;
+    }
+
+    @Override
+    public void run() {
+        for (int i = idHilo; i &lt; N; i += M) {
+            acumulador.sumar((long) i * i);
+        }
+    }
+}
+
+public class ExamenMain {
+    public static void main(String[] args) {
+        int N = 1000;
+        int M = 4;
+        Acumulador acum = new Acumulador();
+        Thread[] hilos = new Thread[M];
+
+        for (int id = 0; id &lt; M; id++) {
+            hilos[id] = new Thread(new TareaSumaCiclica(id, N, M, acum));
+            hilos[id].start();
+        }
+
+        for (Thread h : hilos) {
+            try {
+                h.join();
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+
+        System.out.println("Suma total de cuadrados: " + acum.getTotal());
+    }
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 class="card-title" style="margin-bottom: 0.75rem;">🧮 Calculadora de Nota Final del Simulacro</h4>
+        <div class="grid-3" style="margin-bottom: 1rem;">
+          <div>
+            <label style="font-size: 0.84rem; color: var(--text-muted); display:block; margin-bottom:0.25rem;">Puntos en Desarrollo Teoría (0 a 1.0):</label>
+            <input id="sim-self-ot" type="number" step="0.25" min="0" max="1" value="1" class="input-field" style="width:100%;">
+          </div>
+          <div>
+            <label style="font-size: 0.84rem; color: var(--text-muted); display:block; margin-bottom:0.25rem;">Puntos en Code Review (0 a 3.5):</label>
+            <input id="sim-self-cr" type="number" step="0.5" min="0" max="3.5" value="3" class="input-field" style="width:100%;">
+          </div>
+          <div>
+            <label style="font-size: 0.84rem; color: var(--text-muted); display:block; margin-bottom:0.25rem;">Puntos en Código a Mano (0 a 4.0):</label>
+            <input id="sim-self-code" type="number" step="0.5" min="0" max="4" value="3.5" class="input-field" style="width:100%;">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="calculateSimulacroScore()">Calcular Mi Nota sobre 10</button>
+        <div id="simulacro-final-result" style="display:none; margin-top: 1rem;"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
